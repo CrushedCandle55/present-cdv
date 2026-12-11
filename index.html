@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Computer Literacy: Code Venture · 電腦科：代碼馬驛</title>
+<style>
+/* ------------------------------------------------------------------
+   Code Venture — school presentation deck
+   Canvas: 20 x 11.25 in (rendered as 1920 x 1080 design units)
+   Palette: YLMASS deep green, cream, school green, ink, cool paper.
+   ------------------------------------------------------------------ */
+:root{
+  --green:#1f7a4e;
+  --green-deep:#185e3b;
+  --ink:#172033;
+  --paper:#f6f7f9;
+  --surface:#ffffff;
+  --cream:#EEECE1;
+  --stage-green:#013927;
+  --mint:#e7f6ee;
+  --hair:rgba(23,32,51,.10);
+  --mk-basic:#2E6FA8;
+  --mk-green:#008A00;
+  --mk-neo:#0F7A74;
+  --mk-logic:#7D4C97;
+  --mk-var:#E7A600;
+  --scale:1;
+  --backdrop:#08120f;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  background:var(--backdrop);
+  color:var(--ink);
+  transition:background-color .35s ease;
+  font-family:"Avenir Next",Avenir,"Helvetica Neue","PingFang TC","Microsoft JhengHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  overflow:hidden;
+}
+.deck{position:fixed;inset:0}
+.stage{
+  position:absolute;left:50%;top:50%;
+  width:1920px;height:1080px;
+  transform:translate(-50%,-50%) scale(var(--scale));
+  transform-origin:center center;
+  background:var(--paper);
+  overflow:hidden;
+}
+
+/* ---- slide shell ------------------------------------------------- */
+.slide{
+  position:absolute;inset:0;
+  padding:96px 110px 100px;
+  background:var(--paper);
+  opacity:0;visibility:hidden;
+  transform:translateX(56px);
+  transition:opacity .55s ease,transform .55s cubic-bezier(.2,.7,.2,1),visibility .55s;
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.slide.active{opacity:1;visibility:visible;transform:none;z-index:2}
+.slide.gone-left{opacity:0;transform:translateX(-56px);z-index:1}
+.slide.gone-right{opacity:0;transform:translateX(56px);z-index:1}
+.slide.cover,.slide.closing{
+  background:var(--stage-green);color:var(--cream);
+  justify-content:center;padding:120px 110px;
+}
+
+/* ---- typography -------------------------------------------------- */
+.t{font-weight:800;letter-spacing:-.045em;line-height:1.06;margin:0;color:var(--ink)}
+.t-lg{font-size:96px}
+.t-md{font-size:82px}
+.t-sm{font-size:66px}
+.t .g{color:var(--green)}
+.tcn{font-weight:800;letter-spacing:-.02em;line-height:1.18;margin:12px 0 0;color:var(--ink)}
+.tcn-lg{font-size:64px}
+.tcn-md{font-size:54px}
+.lede{font-size:30px;font-weight:600;line-height:1.45;margin:0;color:rgba(23,32,51,.7)}
+.body-en{font-size:28px;line-height:1.5;color:rgba(23,32,51,.72);margin:0}
+.body-cn{font-size:30px;font-weight:600;line-height:1.55;color:rgba(23,32,51,.8);margin:10px 0 0}
+.kicker{
+  font-size:18px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(23,32,51,.5);margin:0 0 18px;
+}
+.rule{height:5px;border-radius:3px;background:#e1e5ea;margin:34px 0 0}
+.slide-head{flex:none;margin-bottom:52px;position:relative}
+
+/* ---- cover & closing -------------------------------------------- */
+.cover .title-en{font-size:88px;font-weight:800;letter-spacing:-.045em;line-height:1.05;color:var(--cream);margin:0}
+.cover .title-cn{font-size:88px;font-weight:800;letter-spacing:-.02em;line-height:1.15;color:var(--cream);margin:36px 0 0}
+.cover .sub-en{font-size:66px;font-weight:800;letter-spacing:-.04em;color:var(--cream);margin:80px 0 0}
+.cover .sub-cn{font-size:60px;font-weight:800;color:var(--cream);margin:22px 0 0}
+.cover .crest{
+  position:absolute;right:120px;top:400px;width:260px;height:260px;
+}
+.cover .crest img,.closing .crest img{width:100%;height:100%;object-fit:contain;display:block}
+.cover .foot-rule,.closing .foot-rule{
+  position:absolute;left:110px;right:110px;bottom:112px;height:1px;background:rgba(238,236,225,.24)
+}
+.cover .foot,.closing .foot{
+  position:absolute;left:110px;right:110px;bottom:78px;
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:17px;font-weight:700;letter-spacing:.14em;color:rgba(238,236,225,.72);
+}
+.closing .title-en{font-size:132px;font-weight:800;letter-spacing:-.05em;color:var(--cream);margin:0}
+.closing .title-cn{font-size:104px;font-weight:800;color:var(--cream);margin:26px 0 0}
+.closing .crest{position:absolute;right:130px;top:380px;width:300px;height:300px}
+
+/* ---- generic layout helpers ------------------------------------ */
+.cols{display:grid;gap:56px;flex:1;min-height:0}
+.cols-2{grid-template-columns:1fr 1fr}
+.cols-3{grid-template-columns:repeat(3,1fr)}
+.cols-13{grid-template-columns:1.15fr .85fr}
+.col{display:flex;flex-direction:column;gap:26px;min-width:0}
+.card{
+  background:var(--surface);border:1px solid var(--hair);border-radius:16px;
+  padding:30px 32px;
+  box-shadow:0 1px 3px rgba(23,32,51,.06),0 8px 24px rgba(23,32,51,.04);
+}
+.card h3{font-size:38px;font-weight:800;letter-spacing:-.03em;margin:0;color:var(--ink);line-height:1.2}
+.card h3 .g{color:var(--green)}
+.card .cn{font-size:32px;font-weight:800;color:var(--ink);margin:10px 0 0}
+.num-tag{
+  display:inline-grid;place-items:center;width:52px;height:52px;border-radius:12px;
+  background:var(--mint);color:var(--green-deep);font-size:26px;font-weight:800;margin-bottom:18px;
+}
+
+/* ---- reveal (PowerPoint-style builds) --------------------------- */
+.rv{
+  opacity:0;transform:translateY(26px);
+  transition:opacity .48s ease,transform .48s cubic-bezier(.2,.7,.2,1);
+  transition-delay:calc(var(--d,0) * 1ms);
+}
+.rv.in{opacity:1;transform:none}
+
+/* ---- tap-to-jump cards on the Flow page ------------------------- */
+.flow-hint{
+  position:absolute;right:0;top:14px;margin:0;
+  font-size:19px;font-weight:700;letter-spacing:.02em;
+  color:rgba(23,32,51,.45);
+}
+.flow-hint span{color:var(--green-deep)}
+.back-flow{
+  position:absolute;right:0;top:6px;
+  display:inline-flex;align-items:center;gap:9px;
+  padding:11px 20px;border-radius:999px;
+  border:1px solid rgba(31,122,78,.24);background:var(--surface);
+  color:var(--green-deep);font-family:inherit;font-size:17px;font-weight:800;
+  letter-spacing:.01em;cursor:pointer;
+  transition:background-color .2s ease,transform .2s ease,box-shadow .2s ease;
+}
+.back-flow:hover{background:var(--mint);transform:translateY(-1px);box-shadow:0 6px 18px rgba(23,32,51,.07)}
+.back-flow:focus-visible{outline:3px solid rgba(31,122,78,.35);outline-offset:2px}
+.flow-card{
+  position:relative;cursor:pointer;border-radius:18px;
+  padding:8px 10px 14px;margin:-8px -10px -14px;
+  transition:background-color .22s ease,transform .22s ease,box-shadow .22s ease;
+  outline:none;
+}
+.flow-card::after{
+  content:"↗";position:absolute;top:2px;right:10px;
+  font-size:22px;font-weight:800;color:var(--green);opacity:0;
+  transform:translate(-4px,4px);transition:opacity .22s ease,transform .22s ease;
+}
+.flow-card:hover,.flow-card:focus-visible{
+  background:var(--mint);transform:translateY(-4px);
+  box-shadow:0 10px 30px rgba(23,32,51,.08);
+}
+.flow-card:hover::after,.flow-card:focus-visible::after{opacity:1;transform:none}
+.flow-card:focus-visible{box-shadow:0 0 0 3px rgba(31,122,78,.35)}
+
+/* shared-title morph: the destination slide enters without the side slide */
+.slide.morph-target{transform:none!important;transition:opacity .16s ease}
+.slide.morph-target .slide-head > :not([data-morph-title]){
+  animation:morphHeadIn .4s ease .24s both;
+}
+@keyframes morphHeadIn{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:none}
+}
+
+/* ---- MakeCode screenshot panels -------------------------------- */
+.mkwin{
+  background:var(--surface);border:1px solid var(--hair);border-radius:16px;overflow:hidden;
+  box-shadow:0 1px 3px rgba(23,32,51,.06),0 8px 24px rgba(23,32,51,.04);
+}
+.mkbar{height:56px;background:#f2f4f6;border-bottom:1px solid #e3e7eb;display:flex;align-items:center;gap:10px;padding:0 22px}
+.mkdot{width:13px;height:13px;border-radius:50%;background:#d6dce2}
+.mkdot:first-child{background:#e6b8b3}.mkdot:nth-child(2){background:#e8d4a6}.mkdot:nth-child(3){background:#b9d8bd}
+.mkbar span{font-size:18px;font-weight:700;color:rgba(23,32,51,.55);margin-left:14px}
+.mkcanvas{
+  padding:34px;min-height:300px;
+  background-color:#f8f9fb;
+  background-image:radial-gradient(#dde2e8 1.4px,transparent 1.4px);
+  background-size:26px 26px;
+  display:flex;flex-direction:column;align-items:flex-start;gap:16px;
+}
+/* blocks */
+.mk{--c:var(--mk-basic);position:relative;width:fit-content;max-width:100%;filter:drop-shadow(0 3px 0 rgba(0,0,0,.14))}
+.mk::before,.mk::after{content:"";position:absolute;left:30px;width:34px;height:13px;background:var(--c)}
+.mk::before{top:-9px;border-radius:7px 7px 0 0}
+.mk::after{bottom:-9px;border-radius:0 0 7px 7px}
+.mk .b{
+  display:flex;align-items:center;flex-wrap:wrap;gap:10px;
+  min-height:58px;padding:9px 20px;border-radius:7px;
+  background:var(--c);color:#fff;font-size:23px;font-weight:700;line-height:1.3;
+}
+.mk.hat .b{border-radius:30px 30px 7px 7px;padding-left:30px}
+.mk.hat::before{display:none}
+.mk.loops{--c:var(--mk-green)}
+.mk.logic{--c:var(--mk-logic)}
+.mk.neo{--c:var(--mk-neo)}
+.mk.small .b{font-size:20px;min-height:48px;padding:6px 16px}
+.mkc{--c:var(--mk-green);position:relative;width:fit-content;min-width:400px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.14))}
+.mkc::before{content:"";position:absolute;top:-9px;left:34px;width:34px;height:13px;border-radius:7px 7px 0 0;background:var(--c)}
+.mkc .h{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:10px 20px;border-radius:9px 9px 0 0;background:var(--c);color:#fff;font-size:23px;font-weight:700}
+.mkc .inside{margin-left:30px;padding:14px 16px;background:rgba(255,255,255,.17);border-left:4px solid rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:flex-start;gap:14px;min-height:70px}
+.mkc .f{height:14px;background:var(--c);border-radius:0 0 9px 9px}
+.mkc.logic{--c:var(--mk-logic)}
+.inside .mk::before{display:none}
+.inside .mk::after{display:none}
+.num{background:#fff;color:#162031;border-radius:6px;padding:3px 11px;font-size:21px;font-weight:700;box-shadow:0 1px 0 rgba(0,0,0,.12)}
+.var{background:var(--mk-var);color:#fff;border-radius:18px;padding:4px 14px;font-size:21px;font-weight:700}
+.op{font-weight:800;letter-spacing:.01em}
+.ledgrid{display:grid;grid-template-columns:repeat(5,14px);gap:4px;background:#253444;padding:9px;border-radius:5px}
+.ledgrid i{width:14px;height:14px;border-radius:2px;background:#52657a}
+.ledgrid i.on{background:#7ee787;box-shadow:0 0 7px rgba(126,231,135,.8)}
+
+/* ---- LED ring --------------------------------------------------- */
+.ring{width:100%;height:auto;display:block;overflow:visible}
+.ring .track{fill:none;stroke:#e2e6eb;stroke-width:46}
+.ring .led{fill:var(--c,#cbd5e1);opacity:.9;transform-origin:250px 250px}
+.slide.active .ring.run .led{animation:twinkle 1.5s ease-in-out infinite;animation-delay:calc(var(--i) * -0.0625s)}
+@keyframes twinkle{0%,100%{opacity:.45}50%{opacity:1}}
+.ring .hub{fill:#fff;stroke:#e2e6eb;stroke-width:2}
+.ring .hub text{fill:rgba(23,32,51,.7);font-size:22px;font-weight:800;text-anchor:middle;font-family:inherit}
+.ring-note{font-size:24px;color:rgba(23,32,51,.65);line-height:1.5;margin:0}
+
+/* ---- board diagram ---------------------------------------------- */
+.board{width:100%;height:auto;display:block}
+.board .pcb{fill:#0a6d8a}
+.board .pcb-edge{fill:none;stroke:rgba(255,255,255,.35);stroke-width:2}
+.board .matrix rect{fill:#0b3a4c}
+.board .matrix rect.lit{fill:#7ee787}
+.board .btn{fill:#c8a24a}
+.board .pin{fill:#cbd5e1}
+.board text{font-family:inherit;font-size:19px;font-weight:700;fill:#fff}
+.board .lbl{fill:rgba(23,32,51,.65);font-size:20px}
+
+/* ---- browser screenshot ---------------------------------------- */
+.browser{background:#fff;border:1px solid var(--hair);border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(23,32,51,.06),0 8px 24px rgba(23,32,51,.04)}
+.browser .bar{height:54px;background:#eef1f4;display:flex;align-items:center;gap:12px;padding:0 20px}
+.browser .url{flex:1;background:#fff;border-radius:9px;padding:8px 16px;font-size:17px;color:rgba(23,32,51,.72);font-family:"SF Mono",Menlo,monospace}
+.app-body{padding:26px 30px;background:var(--paper)}
+.app-head{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--hair);padding-bottom:16px}
+.app-head b{font-size:24px;font-weight:800;color:var(--ink)}
+.app-pill{background:var(--green);color:#fff;border-radius:10px;padding:8px 16px;font-size:16px;font-weight:700}
+.steps{display:flex;gap:12px;margin:18px 0}
+.step-pill{flex:1;background:#fff;border:1px solid var(--hair);border-radius:10px;padding:12px 14px;font-size:17px;font-weight:700;color:rgba(23,32,51,.6)}
+.step-pill.done{border-color:rgba(31,122,78,.3);color:var(--green-deep);background:var(--mint)}
+.app-grid{display:grid;grid-template-columns:280px 1fr;gap:24px;align-items:center}
+.app-grid .mini-ring{max-width:260px;margin:auto}
+.app-step{background:#fff;border:1px solid var(--hair);border-radius:12px;padding:22px}
+.app-step b{font-size:23px;font-weight:800;color:var(--ink)}
+.app-step p{font-size:18px;line-height:1.55;color:rgba(23,32,51,.7);margin:10px 0 0}
+
+/* ---- flow nodes ------------------------------------------------- */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;align-items:stretch}
+.flow-node{position:relative;background:#fff;border:1px solid var(--hair);border-radius:16px;padding:30px 24px;text-align:center;min-height:230px;display:flex;flex-direction:column;justify-content:center;gap:12px;box-shadow:0 1px 3px rgba(23,32,51,.06),0 8px 24px rgba(23,32,51,.04)}
+.flow-node .n{font-size:18px;font-weight:800;letter-spacing:.12em;color:var(--green)}
+.flow-node b{font-size:30px;font-weight:800;color:var(--ink)}
+.flow-node span{font-size:24px;font-weight:600;color:rgba(23,32,51,.7)}
+.arrow{position:absolute;right:-24px;top:50%;transform:translateY(-50%);font-size:40px;color:var(--green);font-weight:800;z-index:3}
+
+/* ---- closing list ---------------------------------------------- */
+.challenge{display:flex;align-items:center;gap:24px}
+.challenge .dots{display:flex;gap:6px;flex:none}
+.challenge .dots i{width:14px;height:14px;border-radius:50%;background:#d7dde5}
+.challenge .dots i.on{background:var(--green)}
+
+/* ---- controls --------------------------------------------------- */
+.controls{
+  position:fixed;right:26px;bottom:24px;z-index:20;display:flex;align-items:center;gap:8px;
+  padding:8px;border:1px solid rgba(23,32,51,.12);border-radius:14px;
+  background:rgba(255,255,255,.92);backdrop-filter:blur(10px);
+  box-shadow:0 8px 24px rgba(0,0,0,.18);
+  font-family:"Avenir Next",Avenir,"PingFang TC",sans-serif;
+  transition:opacity .15s ease,transform .15s ease;
+}
+body.idle .controls{opacity:0;pointer-events:none;transform:translateY(10px)}
+.controls button{
+  min-width:44px;height:44px;border:0;border-radius:9px;background:transparent;
+  color:var(--ink);font-size:20px;font-weight:800;cursor:pointer;display:grid;place-items:center;
+}
+.controls button:hover,.controls button:focus-visible{background:var(--mint);color:var(--green-deep);outline:none}
+.controls .count{
+  font-size:15px;font-weight:800;color:rgba(23,32,51,.65);padding:0 8px;letter-spacing:.04em;
+  height:44px;display:flex;align-items:center;justify-content:center;border-radius:9px;
+  cursor:pointer;user-select:none;
+}
+.controls .count:hover{background:var(--mint);color:var(--green-deep)}
+.controls .count:focus-visible{outline:3px solid rgba(31,122,78,.35);outline-offset:2px}
+.page-input{
+  width:58px;height:34px;border:1px solid rgba(31,122,78,.55);border-radius:7px;
+  background:#fff;color:var(--ink);text-align:center;font-size:16px;font-weight:800;
+  font-family:inherit;outline:none;
+}
+.page-input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(31,122,78,.15)}
+.progress{position:fixed;left:0;bottom:0;height:4px;background:var(--green);width:0;z-index:21;transition:width .4s ease}
+body.is-fullscreen .progress{display:none}
+.help{
+  position:fixed;inset:0;z-index:30;display:none;place-items:center;
+  background:rgba(8,18,15,.72);backdrop-filter:blur(6px);
+}
+.help.show{display:grid}
+.help .box{background:#fff;border-radius:16px;padding:38px 44px;max-width:560px;color:var(--ink)}
+.help h2{margin:0 0 18px;font-size:30px;font-weight:800;letter-spacing:-.03em}
+.help dl{display:grid;grid-template-columns:auto 1fr;gap:10px 22px;margin:0;font-size:18px}
+.help dt{font-family:"SF Mono",Menlo,monospace;font-weight:700;color:var(--green-deep)}
+.help dd{margin:0;color:rgba(23,32,51,.75)}
+.help p{margin:20px 0 0;font-size:16px;color:rgba(23,32,51,.55)}
+
+/* ---- full screen / edit mode chrome ---------------------------- */
+.controls #btnFull{width:auto;padding:0 16px;gap:8px;font-size:15px;letter-spacing:.01em}
+.controls #btnEdit{font-size:18px}
+body.editing .controls #btnEdit{background:var(--mint);color:var(--green-deep)}
+body.pseudo-full .help,body.pseudo-full .editbar{opacity:.35}
+body.pseudo-full .help:hover,body.pseudo-full .editbar:hover{opacity:1}
+.editbar{
+  position:fixed;left:24px;bottom:24px;z-index:20;display:none;align-items:center;flex-wrap:wrap;gap:8px;
+  padding:10px 12px;border:1px solid rgba(23,32,51,.12);border-radius:14px;
+  background:rgba(255,255,255,.94);backdrop-filter:blur(10px);
+  box-shadow:0 8px 24px rgba(0,0,0,.18);
+  font-family:"Avenir Next",Avenir,"PingFang TC",sans-serif;
+  max-width:calc(100vw - 420px);
+}
+body.editing .editbar{display:flex}
+.editbar .eb-label{font-size:14px;font-weight:800;letter-spacing:.14em;color:var(--green-deep);margin-right:6px}
+.editbar .eb-hint{font-size:13px;color:rgba(23,32,51,.55);width:100%;margin-top:2px}
+.editbar button{
+  height:42px;padding:0 14px;border:1px solid var(--hair);border-radius:9px;
+  background:#fff;color:var(--ink);font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;
+}
+.editbar button:hover,.editbar button:focus-visible{background:var(--mint);border-color:rgba(31,122,78,.35);color:var(--green-deep);outline:none}
+.editbar button.primary{background:var(--green);border-color:var(--green);color:#fff}
+.editbar button.primary:hover{background:var(--green-deep);color:#fff}
+.editbar button.danger:hover{background:#fef2f2;border-color:rgba(220,38,38,.35);color:#b91c1c}
+.editable{
+  cursor:text;border-radius:4px;outline:1px dashed transparent;outline-offset:3px;
+  transition:background .15s ease,outline-color .15s ease;
+}
+.editable:hover{outline-color:rgba(31,122,78,.45);background:rgba(231,246,238,.55)}
+.editable:focus{outline:2px solid var(--green);background:rgba(231,246,238,.85)}
+.toast{
+  position:fixed;left:50%;top:26px;z-index:40;transform:translate(-50%,-12px);
+  padding:12px 22px;border-radius:12px;background:rgba(23,32,51,.94);color:#fff;
+  font-size:15px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.22);
+  opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;
+  font-family:"Avenir Next",Avenir,"PingFang TC",sans-serif;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---- credits --------------------------------------------------- */
+.credits{justify-content:center}
+.credits .credit-main{position:relative;z-index:2}
+.credits .credit-rule{
+  width:420px;height:2px;margin:34px 0 34px;
+  background:linear-gradient(90deg,#C9A24A,#E7C97A);
+}
+.credits .credit-school{
+  font-size:40px;font-weight:800;letter-spacing:-.02em;color:var(--cream);margin:0;
+}
+.credits .credit-school-cn{font-size:34px;font-weight:700;color:rgba(238,236,225,.78);margin:10px 0 0}
+.credits .credit-names{margin-top:38px;display:grid;gap:12px}
+.credits .credit-names p{font-size:30px;font-weight:600;color:rgba(238,236,225,.85);margin:0}
+.credits .crest{top:auto;bottom:170px;right:130px;width:240px;height:240px;opacity:.96}
+
+/* ---- global type face: Helvetica for every piece of text -------- */
+:root{--font-all:"Helvetica Neue",Helvetica,Arial,"PingFang TC","Microsoft JhengHei",sans-serif}
+*,*::before,*::after{font-family:var(--font-all)!important}
+
+/* ---- real LED board screenshots, always inside their frame ------ */
+.board-shot{display:flex;align-items:center;justify-content:center;width:100%;overflow:hidden}
+.board-shot img{
+  display:block;width:auto;height:auto;
+  max-width:100%;max-height:560px;object-fit:contain;
+}
+.tight-cards{gap:14px!important}
+.tight-cards .card{padding:18px 24px}
+.tight-cards .card h3{font-size:32px}
+.tight-cards .card .cn{font-size:26px}
+.tight-cards .num-tag{width:42px;height:42px;font-size:21px;margin-bottom:10px}
+.mini-shot{display:block;width:150px;height:150px;object-fit:contain;margin:0 auto;border-radius:8px}
+
+/* ==================================================================
+   MOBILE WEB ONLY — screen <= 820px. Desktop above this is untouched.
+   The 1920px stage becomes a fluid, scrollable 100dvh column.
+   ================================================================== */
+@media screen and (max-width:820px){
+  .deck{position:fixed;inset:0}
+  .stage{
+    position:relative;left:auto;top:auto;transform:none;
+    width:100%;height:100dvh;overflow:hidden;
+  }
+  .slide{
+    height:100dvh;overflow-y:auto;overflow-x:hidden;
+    padding:64px 20px 104px;
+    -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  }
+  .slide-head{margin-bottom:28px}
+  .rule{margin-top:20px;height:4px}
+  .flow-hint{display:none}
+  .back-flow{display:none}
+  .flow-card{margin:0;padding:6px 0 10px}
+
+  /* fluid type ramp (desktop px values stay as they are) */
+  .t-lg{font-size:clamp(38px,11vw,64px)}
+  .t-md{font-size:clamp(32px,9vw,52px)}
+  .t-sm{font-size:clamp(27px,7.5vw,42px)}
+  .tcn-lg{font-size:clamp(24px,6.5vw,38px)}
+  .tcn-md{font-size:clamp(20px,5.5vw,32px)}
+  .tcn{font-size:clamp(17px,4.5vw,24px)}
+  .lede{font-size:clamp(15px,4vw,20px)}
+  .body-en{font-size:clamp(14px,3.8vw,18px)}
+  .body-cn{font-size:clamp(15px,4vw,19px)}
+  .kicker{font-size:12px;margin-bottom:10px}
+
+  /* inline px sizes on the supplied slides */
+  .slide [style*="font-size:74px"]{font-size:clamp(26px,7.4vw,42px)!important}
+  .slide [style*="font-size:68px"]{font-size:clamp(27px,7.4vw,42px)!important}
+  .slide [style*="font-size:50px"],
+  .slide [style*="font-size:48px"],
+  .slide [style*="font-size:44px"],
+  .slide [style*="font-size:40px"]{font-size:clamp(20px,5.4vw,30px)!important}
+  .slide [style*="font-size:38px"],
+  .slide [style*="font-size:34px"],
+  .slide [style*="font-size:32px"],
+  .slide [style*="font-size:30px"],
+  .slide [style*="font-size:26px"],
+  .slide [style*="font-size:25px"],
+  .slide [style*="font-size:24px"]{font-size:clamp(16px,4.1vw,21px)!important}
+
+  /* one column everywhere */
+  .cols,.cols-2,.cols-3,.cols-13,.flow{grid-template-columns:1fr!important;gap:18px}
+  .col{gap:16px}
+  .card{padding:20px;border-radius:14px}
+  .card h3{font-size:clamp(20px,5.2vw,28px)}
+  .card .cn{font-size:clamp(17px,4.5vw,24px)}
+  .num-tag{width:42px;height:42px;font-size:21px;margin-bottom:12px;border-radius:10px}
+  .ring-note{font-size:clamp(14px,3.8vw,18px)}
+  .challenge{gap:14px}
+  .challenge .dots{gap:4px}
+  .challenge .dots i{width:10px;height:10px}
+
+  /* cover / closing / credits */
+  .slide.cover,.slide.closing{padding:56px 22px 104px;justify-content:flex-start}
+  .cover .title-en{font-size:clamp(25px,7.2vw,44px);overflow-wrap:anywhere}
+  .cover .title-cn{font-size:clamp(26px,7vw,42px);margin-top:24px;overflow-wrap:anywhere}
+  .cover .sub-en{font-size:clamp(18px,5vw,32px);margin-top:40px;overflow-wrap:anywhere}
+  .cover .sub-cn{font-size:clamp(18px,4.8vw,30px);margin-top:14px}
+  .cover .crest,.closing .crest{
+    position:relative;right:auto;top:auto;bottom:auto;
+    width:132px;height:132px;margin:34px 0 0 auto;
+  }
+  .closing .title-en{font-size:clamp(48px,14vw,84px)}
+  .closing .title-cn{font-size:clamp(36px,10vw,62px)}
+  .cover .foot-rule,.closing .foot-rule{left:22px;right:22px;bottom:82px}
+  .cover .foot,.closing .foot{
+    left:22px;right:22px;bottom:46px;
+    flex-direction:column;align-items:flex-start;gap:6px;
+    font-size:11px;letter-spacing:.08em;
+  }
+  .credits .credit-rule{width:100%;max-width:300px;margin:24px 0}
+  .credits .credit-school{font-size:clamp(19px,5vw,28px)}
+  .credits .credit-school-cn{font-size:clamp(17px,4.5vw,24px)}
+  .credits .credit-names{margin-top:26px;gap:8px}
+  .credits .credit-names p{font-size:clamp(16px,4.2vw,21px)}
+
+  /* MakeCode screenshots */
+  .mkwin,.browser{border-radius:12px}
+  .mkbar,.browser .bar{height:42px;padding:0 12px}
+  .mkbar span{font-size:12px;margin-left:8px}
+  .browser .url{font-size:12px;padding:6px 10px}
+  .mkcanvas{padding:16px;min-height:auto!important;gap:12px;background-size:18px 18px}
+  .mk .b{font-size:13px;min-height:38px;padding:6px 10px;gap:6px}
+  .mk::before,.mk::after{left:16px;width:20px;height:9px}
+  .mk.hat .b{padding-left:18px}
+  .mk.small .b{font-size:12px;min-height:34px;padding:5px 9px}
+  .mkc{min-width:0;max-width:100%}
+  .mkc .h{font-size:13px;padding:8px 10px;gap:6px}
+  .mkc .inside{margin-left:14px;padding:10px;gap:10px}
+  .num,.var{font-size:12px;padding:2px 7px}
+  .ledgrid{grid-template-columns:repeat(5,10px);gap:3px;padding:6px}
+  .ledgrid i{width:10px;height:10px}
+  .app-body{padding:16px}
+  .app-head b{font-size:15px}
+  .app-pill{font-size:12px;padding:6px 10px}
+  .steps{gap:6px;margin:12px 0;flex-wrap:wrap}
+  .step-pill{flex:1 1 28%;font-size:12px;padding:8px}
+  .app-grid{grid-template-columns:1fr;gap:14px}
+  .app-grid .mini-ring{max-width:190px}
+  .app-step{padding:14px}
+  .app-step b{font-size:15px}
+  .app-step p{font-size:13px}
+
+  /* flow diagram stacks vertically */
+  .flow{margin-top:20px!important}
+  .flow-node{min-height:0;padding:18px}
+  .flow-node b{font-size:20px}
+  .flow-node span{font-size:15px}
+  .flow-node .n{font-size:13px}
+  .arrow{display:none}
+  .ring{max-width:360px;margin:0 auto}
+  .board{max-width:420px;margin:0 auto}
+  .board-shot img{max-height:46dvh}
+  .mini-shot{width:130px;height:130px}
+  .tight-cards .card{padding:14px 18px}
+  .tight-cards .card h3{font-size:clamp(18px,4.8vw,26px)}
+  .tight-cards .card .cn{font-size:clamp(15px,4vw,21px)}
+
+  /* controls stay reachable, never overlap content */
+  .controls{right:10px;bottom:10px;padding:5px;gap:3px;max-width:calc(100vw - 20px)}
+  .controls button{min-width:44px;height:44px;font-size:18px;border-radius:8px}
+  .controls .count{font-size:12px;padding:0 4px}
+  .controls #btnFull,.controls #btnEdit{width:44px;padding:0;font-size:0;gap:0}
+  .controls #btnFull::after{content:'⛶';font-size:19px}
+  .controls #btnEdit::after{content:'✎';font-size:18px}
+  body.editing .controls #btnEdit::after{content:'✓';color:var(--green-deep)}
+  .editbar{
+    left:8px;right:8px;bottom:68px;max-width:none;
+    flex-wrap:nowrap;overflow-x:auto;padding:8px;gap:6px;
+    scrollbar-width:none;
+  }
+  .editbar::-webkit-scrollbar{display:none}
+  .editbar .eb-label{font-size:12px}
+  .editbar .eb-hint{display:none}
+  .editbar button{height:44px;padding:0 12px;font-size:12px}
+  .progress{height:3px}
+  .toast{top:14px;max-width:calc(100vw - 28px);text-align:center;font-size:13px;padding:10px 14px}
+  .help .box{width:calc(100vw - 28px);max-height:86dvh;overflow:auto;padding:24px}
+  .help h2{font-size:22px}
+  .help dl{font-size:14px;gap:8px 12px}
+  .help p{font-size:13px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .slide,.rv,.progress{transition:none!important}
+  .slide.active .ring.run .led{animation:none!important;opacity:1}
+}
+@media print{
+  @page{size:20in 11.25in;margin:0}
+  html,body{height:auto;overflow:visible;background:#fff}
+  .deck{position:static}
+  .stage{position:static;transform:none;width:1920px;height:auto;overflow:visible}
+  .slide{position:relative;opacity:1!important;visibility:visible!important;transform:none!important;height:1080px;page-break-after:always;break-after:page}
+  .rv{opacity:1!important;transform:none!important}
+  .controls,.progress,.help{display:none!important}
+}
+</style>
+</head>
+<body>
+<div class="deck">
+  <div class="stage" id="stage">
+
+    <!-- 01 · COVER ------------------------------------------------ -->
+    <section class="slide cover active" data-builds="0">
+      <div>
+        <h1 class="title-en">Computer Literacy: Code Venture</h1>
+        <p class="title-cn">電腦科：代碼馬驛</p>
+        <p class="sub-en">Interactive Open Classroom</p>
+        <p class="sub-cn">互動體驗課堂</p>
+      </div>
+      <div class="crest"><img src="assets/crest.png" alt="YLMASS crest"></div>
+      <div class="foot-rule"></div>
+      <div class="foot"><span>YLMASS INFORMATION DAY · INTERACTIVE OPEN CLASSROOM</span><span>DEC 12, 2026</span></div>
+    </section>
+
+    <!-- 02 · FLOW OF TODAY --------------------------------------- -->
+    <section class="slide" id="slide-flow" data-builds="3">
+      <header class="slide-head">
+        <h2 class="t t-lg">Flow of <span class="g">today</span></h2>
+        <p class="tcn tcn-md">今天流程</p>
+        <p class="flow-hint"><span>Tap a topic to jump</span> · 點擊主題跳轉</p>
+        <div class="rule"></div>
+      </header>
+      <div class="cols cols-3">
+        <div class="col flow-card rv" data-step="1" data-target="slide-loop" data-morph-key="loop" role="button" tabindex="0" aria-label="Go to What is loop section">
+          <div>
+            <h3 class="card-h" data-morph-title style="font-size:50px;font-weight:800;letter-spacing:-.035em;margin:0;line-height:1.16;color:var(--ink)">What is <span style="color:var(--green)">loop</span>?</h3>
+            <p class="tcn" style="font-size:44px">甚麼是循環？</p>
+          </div>
+          <div style="height:34px"></div>
+          <p class="body-en">Learn what is a loop<br>and how to write a loop.</p>
+          <p class="body-cn">學習什麼是循環，<br>並瞭解如何編寫循環。</p>
+        </div>
+        <div class="col flow-card rv" data-step="2" style="--d:90" data-target="slide-led" data-morph-key="led" role="button" tabindex="0" aria-label="Go to Design your own LED section">
+          <div>
+            <h3 data-morph-title style="font-size:50px;font-weight:800;letter-spacing:-.035em;margin:0;line-height:1.16;color:var(--ink)">Design your<br>own <span style="color:var(--green)">LED</span></h3>
+            <p class="tcn" style="font-size:44px">設計你的LED圈</p>
+          </div>
+          <div style="height:34px"></div>
+          <p class="body-en">Design a circular LED board<br>by yourself.</p>
+          <p class="body-cn">設計一個你喜歡的燈效和燈光。</p>
+        </div>
+        <div class="col flow-card rv" data-step="3" style="--d:180" data-target="slide-board" data-morph-key="board" role="button" tabindex="0" aria-label="Go to Apply it to micro:bit board section">
+          <div>
+            <h3 data-morph-title style="font-size:50px;font-weight:800;letter-spacing:-.035em;margin:0;line-height:1.16;color:var(--ink)">Apply it to<br><span style="color:var(--green)">micro:bit</span> board</h3>
+            <p class="tcn" style="font-size:44px">裝到 micro:bit 板上去</p>
+          </div>
+          <div style="height:34px"></div>
+          <p class="body-en">Use MakeCode to let your design<br>come true, and export to micro:bit.</p>
+          <p class="body-cn">使用 MakeCode 來編寫程式，<br>以實現你的設計。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 · WHAT IS LOOP (3 + 4 in your deck, joined by build) -->
+    <section class="slide" id="slide-loop" data-morph-start="loop" data-builds="2">
+      <header class="slide-head">
+        <h2 class="t t-md" data-morph-title>What is <span class="g">loop</span>?</h2>
+        <button class="back-flow" type="button" data-flow-back>↩ Flow of today</button>
+      </header>
+      <div style="padding-top:44px">
+        <p style="font-size:48px;font-weight:800;color:var(--ink);margin:0">In simply 簡單來說</p>
+        <div style="display:flex;align-items:stretch;gap:52px;margin-top:86px">
+          <div class="rv" data-step="1" style="width:34px;min-width:34px;border-radius:6px;background:var(--green);box-shadow:0 1px 3px rgba(23,32,51,.14)"></div>
+          <div class="rv" data-step="2" style="--d:120;padding-top:2px">
+            <p style="font-size:74px;font-weight:800;letter-spacing:-.04em;line-height:1.12;color:var(--ink);margin:0">Repeating a same operation</p>
+            <p style="font-size:74px;font-weight:800;letter-spacing:-.02em;line-height:1.18;color:var(--ink);margin:14px 0 0">重複相同操作</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 · WHAT / WHY / HOW ------------------------------------ -->
+    <section class="slide" data-builds="3">
+      <header class="slide-head">
+        <h2 class="t t-md">What · Why · <span class="g">How</span></h2>
+        <p class="tcn tcn-md">甚麼是循環？為甚麼用？怎樣寫？</p>
+        <div class="rule"></div>
+      </header>
+      <div class="cols cols-3">
+        <div class="card rv" data-step="1">
+          <div class="num-tag">1</div>
+          <h3>What is a <span class="g">loop</span>?</h3>
+          <p class="cn">甚麼是循環？</p>
+          <p class="body-en" style="font-size:24px;margin-top:16px">A loop repeats the same instructions until you tell it to stop.</p>
+          <p class="body-cn" style="font-size:24px">循環會重複相同的指令，直到你叫它停止。</p>
+        </div>
+        <div class="card rv" data-step="2" style="--d:100">
+          <div class="num-tag">2</div>
+          <h3>Why use a <span class="g">loop</span>?</h3>
+          <p class="cn">為甚麼用循環？</p>
+          <p class="body-en" style="font-size:24px;margin-top:16px">Less code, fewer mistakes, and one change updates every repeat.</p>
+          <p class="body-cn" style="font-size:24px">程式更短、更少錯誤；改一次，全部重複都更新。</p>
+        </div>
+        <div class="card rv" data-step="3" style="--d:200">
+          <div class="num-tag">3</div>
+          <h3>How to <span class="g">loop</span>?</h3>
+          <p class="cn">怎樣寫循環？</p>
+          <p class="body-en" style="font-size:24px;margin-top:16px">Choose a loop block, put the instructions inside, and set the count or index.</p>
+          <p class="body-cn" style="font-size:24px">選一塊循環積木，把指令放進去，再設定次數或索引。</p>
+          <div class="mk small loops" style="margin-top:18px"><div class="b">repeat <span class="num">4</span> times</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 · LOOPS ARE EVERYWHERE -------------------------------- -->
+    <section class="slide" data-builds="4">
+      <header class="slide-head">
+        <h2 class="t t-md">Loops are <span class="g">everywhere</span></h2>
+        <p class="tcn tcn-md">循環無處不在</p>
+        <div class="rule"></div>
+      </header>
+      <div class="cols cols-3" style="align-content:start">
+        <div class="card rv" data-step="1">
+          <div class="num-tag">1</div>
+          <h3>Every <span class="g">morning</span></h3>
+          <p class="cn">每天早上</p>
+          <p class="body-en" style="font-size:25px;margin-top:14px">Wake up → brush teeth → go to school.</p>
+        </div>
+        <div class="card rv" data-step="2" style="--d:90">
+          <div class="num-tag">2</div>
+          <h3>Every <span class="g">LED</span></h3>
+          <p class="cn">每一粒 LED</p>
+          <p class="body-en" style="font-size:25px;margin-top:14px">Set colour → move to the next → repeat.</p>
+        </div>
+        <div class="card rv" data-step="3" style="--d:180">
+          <div class="num-tag">3</div>
+          <h3>Back to <span class="g">start</span></h3>
+          <p class="cn">回到起點</p>
+          <p class="body-en" style="font-size:25px;margin-top:14px">After 24 LEDs, the pattern starts again.</p>
+        </div>
+      </div>
+      <div class="rv" data-step="4" style="margin-top:36px;display:flex;align-items:center;gap:20px;color:var(--green);font-size:32px;font-weight:800">
+        <span>↻</span><span>Repeat · 重複 · Repeat · 重複</span>
+      </div>
+    </section>
+
+    <!-- 05 · THREE LOOP BLOCKS ----------------------------------- -->
+    <section class="slide" data-builds="3">
+      <header class="slide-head">
+        <h2 class="t t-md">Three loop <span class="g">blocks</span></h2>
+        <p class="tcn tcn-md">三種循環積木</p>
+        <div class="rule"></div>
+      </header>
+      <div class="cols cols-3" style="gap:30px">
+        <div class="rv" data-step="1">
+          <div class="mkwin">
+            <div class="mkbar"><i class="mkdot"></i><i class="mkdot"></i><i class="mkdot"></i><span>MakeCode</span></div>
+            <div class="mkcanvas" style="min-height:300px">
+              <div class="mk hat"><div class="b">forever</div></div>
+              <div class="mk" style="margin-left:26px"><div class="b">
+                <span>show</span><span class="ledgrid">
+                  <i></i><i></i><i></i><i></i><i></i>
+                  <i></i><i class="on"></i><i></i><i class="on"></i><i></i>
+                  <i></i><i></i><i class="on"></i><i></i><i></i>
+                  <i></i><i class="on"></i><i></i><i class="on"></i><i></i>
+                  <i></i><i></i><i></i><i></i><i></i>
+                </span>
+              </div></div>
+            </div>
+          </div>
+          <p style="font-size:26px;font-weight:800;margin:20px 0 6px;color:var(--ink)">forever</p>
+          <p class="body-cn" style="font-size:26px;margin:0">永遠重複，不停運行</p>
+        </div>
+        <div class="rv" data-step="2" style="--d:100">
+          <div class="mkwin">
+            <div class="mkbar"><i class="mkdot"></i><i class="mkdot"></i><i class="mkdot"></i><span>MakeCode</span></div>
+            <div class="mkcanvas" style="min-height:300px">
+              <div class="mkc">
+                <div class="h">repeat <span class="num">4</span> times</div>
+                <div class="inside"><div class="mk small"><div class="b">show leds</div></div></div>
+                <div class="f"></div>
+              </div>
+            </div>
+          </div>
+          <p style="font-size:26px;font-weight:800;margin:20px 0 6px;color:var(--ink)">repeat 4 times</p>
+          <p class="body-cn" style="font-size:26px;margin:0">重複指定的次數</p>
+        </div>
+        <div class="rv" data-step="3" style="--d:200">
+          <div class="mkwin">
+            <div class="mkbar"><i class="mkdot"></i><i class="mkdot"></i><i class="mkdot"></i><span>MakeCode</span></div>
+            <div class="mkcanvas" style="min-height:300px">
+              <div class="mkc">
+                <div class="h">for <span class="var">i</span> from <span class="num">0</span> to <span class="num">23</span></div>
+                <div class="inside"><div class="mk small loops"><div class="b">set pixel <span class="var">i</span></div></div></div>
+                <div class="f"></div>
+              </div>
+            </div>
+          </div>
+          <p style="font-size:26px;font-weight:800;margin:20px 0 6px;color:var(--ink)">for i from 0 to 23</p>
+          <p class="body-cn" style="font-size:26px;margin:0">由 0 數到 23，每次更改 i</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 · WRITE YOUR FIRST LOOP -------------------------------- -->
+    <section class="slide" data-builds="3">
+      <header class="slide-head">
+        <h2 class="t t-md">Write your first <span class="g">loop</span></h2>
+        <p class="tcn tcn-md">寫出第一個循環</p>
+        <div class="rule"></div>
+      </header>
+      <div class="cols cols-13">
+        <div class="mkwin">
+          <div class="mkbar"><i class="mkdot"></i><i class="mkdot"></i><i class="mkdot"></i><span>makecode.microbit.org</span></div>
+          <div class="mkcanvas" style="min-height:520px;gap:22px">
+            <div class="mk hat"><div class="b">on start</div></div>
+            <div class="mk loops"><div class="b">forever</div></div>
+            <div class="mk" style="margin-left:26px"><div class="b">
+              <span>show</span><span class="ledgrid">
+                <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+                <i class="on"></i><i></i><i></i><i></i><i class="on"></i>
+                <i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i>
+                <i class="on"></i><i></i><i></i><i></i><i class="on"></i>
+                <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+              </span>
+            </div></div>
+          </div>
+        </div>
+        <div class="col tight-cards">
+          <div class="card rv" data-step="1"><div class="num-tag">1</div><h3>Open MakeCode</h3><p class="cn">開啟 MakeCode</p></div>
+          <div class="card rv" data-step="2" style="--d:100"><div class="num-tag">2</div><h3>Drag <span class="g">forever</span> + show leds</h3><p class="cn">拖出「永遠」，再放入「顯示 LED」</p></div>
+          <div class="card rv" data-step="3" style="--d:200"><div class="num-tag">3</div><h3>Download the <span class="g">.hex</span></h3><p class="cn">下載 .hex 檔案，拖到 micro:bit</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 · THE COUNTING BLOCK ----------------------------------- -->
+    <section class="slide" data-builds="3">
+      <header class="slide-head">
+        <h2 class="t t-md">The block that <span class="g">counts</span></h2>
+        <p class="tcn tcn-md">會數數的積木：for i from 0 to 23</p>
+        <div class="rule"></div>
+      </header>
+      <div class="cols cols-13">
+        <div class="mkwin">
+          <div class="mkbar"><i class="mkdot"></i><i class="mkdot"></i><i class="mkdot"></i><span>MakeCode · neopixel</span></div>
+          <div class="mkcanvas" style="min-height:560px;gap:18px">
+            <div class="mkc rv" data-step="1">
+              <div class="h">for <span class="var">i</span> from <span class="num">0</span> to <span class="num">23</span></div>
+              <div class="inside">
+                <div class="mkc logic rv" data-step="2" style="min-width:0">
+                  <div class="h">if <span class="var">i</span> % <span class="num">2</span> = <span class="num">0</span> then</div>
+                  <div class="inside">
+                    <div class="mk small neo"><div class="b">set pixel <span class="var">i</span> to <span class="num">red</span></div></div>
+                    <div class="mk small neo"><div class="b">show</div></div>
+                  </div>
+                  <div class="f"></div>
+                </div>
+                <div class="mk small neo rv" data-step="3" style="--d:80"><div class="b">else → set pixel <span class="var">i</span> to <span class="num">green</span></div></div>
+              </div>
+              <div class="f"></div>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card rv" data-step="1"><h3>i = 0, 1, 2 … 23</h3><p class="cn">i 逐次變成 0 到 23</p></div>
+          <div class="card rv" data-step="2" style="--d:90"><h3>% 2 = 0 → <span class="g">even</span></h3><p class="cn">餘數為 0，紅色</p></div>
+          <div class="card rv" data-step="3" style="--d:180"><h3>Otherwise → green</h3><p class="cn">其餘情況，綠色</p></div>
+          <p class="ring-note rv" data-step="3" style="--d:260">貼士：每次都要處理另一個位置，諗下點樣令 i 改變。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 · DESIGN YOUR LED RING -------------------------------- -->
+    <section class="slide" id="slide-led" data-morph-start="led" data-builds="2">
+      <header class="slide-head">
+        <h2 class="t t-md" data-morph-title>Design your <span class="g">LED</span> ring</h2>
+        <p class="tcn tcn-md">設計你的 LED 圈</p>
+        <div class="rule"></div>
+        <button class="back-flow" type="button" data-flow-back>↩ Flow of today</button>
+      </header>
+      <div class="cols cols-13" style="align-items:center">
+        <div class="card rv" data-step="1" style="padding:24px">
+          <div class="board-shot">
+            <img src="assets/led-board.png" alt="ROB0150 circular LED board from codeventure.ylmass.info">
+          </div>
+        </div>
+        <div class="col">
+          <div class="card rv" data-step="2">
+            <div class="num-tag">0</div>
+            <h3>Index <span class="g">0</span> at the top</h3>
+            <p class="cn">0 號在正上方，順時針數到 23</p>
+          </div>
+          <div class="card rv" data-step="2" style="--d:100">
+            <div class="num-tag">↻</div>
+            <h3>Change the <span class="g">colour</span></h3>
+            <p class="cn">選一支顏色筆，再撳 LED 上色</p>
+          </div>
+          <p class="ring-note rv" data-step="2" style="--d:180">每一粒燈都有一個編號，程式就能逐粒控制。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 09 · ROB0150 HARDWARE ------------------------------------ -->
+    <section class="slide" data-builds="2">
+      <header class="slide-head">
+        <h2 class="t t-md">Meet <span class="g">ROB0150</span></h2>
+        <p class="tcn tcn-md">認識 ROB0150 燈環</p>
+        <div class="rule"></div>
+      </header>
+      <div class="cols cols-13" style="align-items:center">
+        <div class="card rv" data-step="1" style="padding:24px">
+          <div class="board-shot">
+            <img src="assets/led-board.png" alt="ROB0150 board from codeventure.ylmass.info">
+          </div>
+        </div>
+        <div class="col">
+          <div class="card rv" data-step="2"><h3>24 <span class="g">RGB</span> LEDs</h3><p class="cn">24 粒全彩 LED，排成圓圈</p></div>
+          <div class="card rv" data-step="2" style="--d:100"><h3>Fits <span class="g">micro:bit</span></h3><p class="cn">直接插在 micro:bit 上</p></div>
+          <div class="card rv" data-step="2" style="--d:200"><h3>Add the <span class="g">neopixel</span> extension</h3><p class="cn">在 MakeCode 加入 neopixel 擴充套件</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 · WARM UP WITH THE WEB APP ---------------------------- -->
+    <section class="slide" data-builds="2">
+      <header class="slide-head">
+        <h2 class="t t-md">Warm up · <span class="g">web app</span></h2>
+        <p class="tcn tcn-md">ROB0150 熱身：codeventure.ylmass.info</p>
+        <div class="rule"></div>
+      </header>
+      <div class="cols cols-13">
+        <div class="rv" data-step="1">
+          <div class="browser">
+            <div class="bar"><i class="mkdot"></i><i class="mkdot"></i><i class="mkdot"></i><span class="url">https://codeventure.ylmass.info</span></div>
+            <div class="app-body">
+              <div class="app-head"><b>ROB0150 課堂燈環 · 積木貼士</b><span class="app-pill">去 MakeCode</span></div>
+              <div class="steps">
+                <div class="step-pill done">1 搵 index ✓</div>
+                <div class="step-pill done">2 轉顏色 ✓</div>
+                <div class="step-pill">3 用積木</div>
+              </div>
+              <div class="app-grid">
+                <img class="mini-shot" src="assets/led-board.png" alt="LED board in the web app">
+                <div class="app-step"><b>第一步 · 搵出每粒燈嘅 index</b><p>0 號喺正上方，之後順時針數：1、2、3……一直數到 23。撳一粒 LED，睇下佢係第幾號。</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col tight-cards" style="padding-top:0">
+          <div class="card rv" data-step="2"><div class="num-tag">1</div><h3>Click an LED</h3><p class="cn">撳一粒 LED，找出它的編號</p></div>
+          <div class="card rv" data-step="2" style="--d:100"><div class="num-tag">2</div><h3>Paint a colour</h3><p class="cn">選顏色，再撳 LED 上色</p></div>
+          <div class="card rv" data-step="2" style="--d:200"><div class="num-tag">3</div><h3>Build blocks</h3><p class="cn">拖積木，左邊塊板即刻更新</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 · FROM WEB APP TO REAL BOARD ------------------------- -->
+    <section class="slide" id="slide-board" data-morph-start="board" data-builds="4">
+      <header class="slide-head">
+        <h2 class="t t-md" data-morph-title>From screen to <span class="g">board</span></h2>
+        <p class="tcn tcn-md">由網頁到真機</p>
+        <div class="rule"></div>
+        <button class="back-flow" type="button" data-flow-back>↩ Flow of today</button>
+      </header>
+      <div class="flow" style="margin-top:40px">
+        <div class="flow-node rv" data-step="1"><div class="n">01</div><b>MakeCode</b><span>砌好積木</span><div class="arrow">→</div></div>
+        <div class="flow-node rv" data-step="2" style="--d:90"><div class="n">02</div><b>Download .hex</b><span>下載程式</span><div class="arrow">→</div></div>
+        <div class="flow-node rv" data-step="3" style="--d:180"><div class="n">03</div><b>Drag to micro:bit</b><span>拖到 micro:bit</span><div class="arrow">→</div></div>
+        <div class="flow-node rv" data-step="4" style="--d:270"><div class="n">04</div><b>ROB0150 lights up</b><span>燈環著起來</span></div>
+      </div>
+      <p class="lede rv" data-step="4" style="--d:340;margin-top:44px;text-align:center">同一個迴圈，喺模擬器同真機都係咁行。</p>
+    </section>
+
+    <!-- 12 · YOUR CHALLENGE -------------------------------------- -->
+    <section class="slide" data-builds="3">
+      <header class="slide-head">
+        <h2 class="t t-md">Now your <span class="g">turn</span></h2>
+        <p class="tcn tcn-md">輪到你了：三個挑戰</p>
+        <div class="rule"></div>
+      </header>
+      <div class="cols tight-cards" style="gap:18px">
+        <div class="card rv" data-step="1" style="display:flex;align-items:center;justify-content:space-between">
+          <div><div class="num-tag">1</div><h3>Light up position <span class="g">2</span></h3><p class="cn">點亮 2 號LED</p></div>
+          <div class="dots"><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="card rv" data-step="2" style="--d:100;display:flex;align-items:center;justify-content:space-between">
+          <div><div class="num-tag">2</div><h3>Light <span class="g">24</span> LEDs in order</h3><p class="cn">由 0 開始，順序點亮 24 粒</p></div>
+          <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+        </div>
+        <div class="card rv" data-step="3" style="--d:200;display:flex;align-items:center;justify-content:space-between">
+          <div><div class="num-tag">3</div><h3>Alternate <span class="g">red</span> &amp; <span class="g">green</span></h3><p class="cn">紅綠交替，重複 24 粒</p></div>
+          <div class="dots"><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i></div>
+        </div>
+      </div>
+      <p class="ring-note rv" data-step="3" style="--d:280;margin-top:30px">貼士：用 <b>for i from 0 to 23</b>，再用 <b>if i % 2 = 0</b> 分紅綠。</p>
+    </section>
+
+    <!-- 13 · CLOSING --------------------------------------------- -->
+    <section class="slide closing" data-builds="0">
+      <div>
+        <p class="title-en">Thank you</p>
+        <p class="title-cn">多謝</p>
+        <p style="font-size:34px;font-weight:600;color:rgba(238,236,225,.75);margin:40px 0 0">Computer Literacy · Code Venture · Dec 12, 2026</p>
+      </div>
+      <div class="crest"><img src="assets/crest.png" alt="YLMASS crest"></div>
+      <div class="foot-rule"></div>
+      <div class="foot"><span>YLMASS INFORMATION DAY · INTERACTIVE OPEN CLASSROOM</span><span>DEC 12, 2026</span></div>
+    </section>
+
+    <!-- 14 · CREDITS --------------------------------------------- -->
+    <section class="slide closing credits" data-builds="0">
+      <div class="credit-main">
+        <p class="title-en" style="font-size:100px">Credits</p>
+        <p class="title-cn" style="font-size:68px">鳴謝</p>
+        <div class="credit-rule"></div>
+        <p class="credit-school">Yuen Long Merchants Association Secondary School</p>
+        <p class="credit-school-cn">元朗商會中學</p>
+        <div class="credit-names">
+          <p>Mr. Shiu Yi Ho</p>
+          <p>Chan Kong Wai Clement</p>
+          <p>Ong Ngo Yat</p>
+          <p>Yip Tsz Leong</p>
+        </div>
+      </div>
+      <div class="crest"><img src="assets/crest.png" alt="YLMASS crest"></div>
+      <div class="foot-rule"></div>
+      <div class="foot"><span>COMPUTER LITERACY · CODE VENTURE</span><span>DEC 12, 2026</span></div>
+    </section>
+
+  </div>
+</div>
+
+<div class="controls" role="group" aria-label="Presentation controls">
+  <button id="btnPrev" title="Previous (←)" aria-label="Previous slide">‹</button>
+  <span class="count" id="count" role="button" tabindex="0" title="Click to jump to a page">01 / 15</span>
+  <button id="btnNext" title="Next (→ / Space)" aria-label="Next slide">›</button>
+  <button id="btnFull" title="Full screen (F / double-click)" aria-label="Toggle full screen">⛶ Full screen</button>
+  <button id="btnEdit" title="Edit mode (E)" aria-label="Toggle edit mode">✎</button>
+  <button id="btnHelp" title="Help (?)" aria-label="Keyboard help">?</button>
+</div>
+
+<div class="editbar" id="editBar" role="group" aria-label="Slide editor">
+  <span class="eb-label">EDIT</span>
+  <button data-act="add-text" class="primary">＋ Text page</button>
+  <button data-act="add-cards">＋ Cards page</button>
+  <button data-act="add-dark">＋ Dark page</button>
+  <button data-act="delete" class="danger">🗑 Delete page</button>
+  <button data-act="duplicate">⧉ Duplicate</button>
+  <button data-act="addtext">＋ Text block</button>
+  <button data-act="deltext">− Text block</button>
+  <button data-act="save">Save</button>
+  <button data-act="export">Export HTML</button>
+  <button data-act="reset" class="danger">Reset</button>
+  <button data-act="done" class="primary">Done</button>
+  <span class="eb-hint">Click any text in the slide to edit · edits save automatically</span>
+</div>
+
+<div class="progress" id="progress"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="help" id="help" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
+  <div class="box">
+    <h2>Presenter shortcuts · 操作快捷鍵</h2>
+    <dl>
+      <dt>→ / Space / Enter</dt><dd>Next · 下一步或下一頁</dd>
+      <dt>← / Backspace</dt><dd>Previous · 上一步或上一頁</dd>
+      <dt>F / double-click</dt><dd>Full screen on / off · 全螢幕切換</dd>
+      <dt>E</dt><dd>Edit mode · 編輯模式（改文字、加頁、刪頁）</dd>
+      <dt>R</dt><dd>Restart from slide 1 · 回到第一頁</dd>
+      <dt>? / H</dt><dd>Show / hide this panel · 顯示說明</dd>
+      <dt>Click / Swipe</dt><dd>Advance · 點擊或滑動切換</dd>
+    </dl>
+    <p>Print or export to PDF with Cmd-P for a handout. · 可按 Cmd-P 匯出 PDF。</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  const STORAGE_KEY = 'codeventure-deck-v2';
+  const stage  = document.getElementById('stage');
+  const count  = document.getElementById('count');
+  const bar    = document.getElementById('progress');
+  const help   = document.getElementById('help');
+  const toastEl= document.getElementById('toast');
+  const btnFull= document.getElementById('btnFull');
+  const btnEdit= document.getElementById('btnEdit');
+  const editBar= document.getElementById('editBar');
+
+  /* ---- restore an edited deck before we collect the slides ---- */
+  (function restore(){
+    try{
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if(saved && Array.isArray(saved.slides) && saved.slides.length){
+        stage.querySelectorAll('.slide').forEach(s=>s.remove());
+        saved.slides.forEach(html=>{
+          const tpl=document.createElement('template');
+          tpl.innerHTML=String(html).trim();
+          if(tpl.content.firstElementChild) stage.appendChild(tpl.content.firstElementChild);
+        });
+      }
+    }catch(err){ console.warn('Could not restore saved deck:',err); }
+  })();
+
+  let slides = Array.from(stage.querySelectorAll('.slide'));
+  let i = 0, step = 0, editing = false, focusedText = null, toastTimer = null, jumping = false;
+
+  /* ---- small helpers ------------------------------------------ */
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>toastEl.classList.remove('show'), 2300);
+  }
+  function node(html){
+    const tpl=document.createElement('template');
+    tpl.innerHTML=html.trim();
+    return tpl.content.firstElementChild;
+  }
+  function clearGroup(g){ if(g) g.replaceChildren(); }
+
+  /* ---- generated LED rings and board -------------------------- */
+  function polar(cx,cy,r,deg){
+    const a=(deg-90)*Math.PI/180;
+    return [cx+r*Math.cos(a), cy+r*Math.sin(a)];
+  }
+  function fillRing(group, cls){
+    if(!group) return;
+    clearGroup(group);
+    for(let k=0;k<24;k++){
+      const [x,y]=polar(250,250,190,k*15);
+      const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      c.setAttribute('cx',x.toFixed(2)); c.setAttribute('cy',y.toFixed(2));
+      c.setAttribute('r',16); c.setAttribute('class',cls);
+      c.style.setProperty('--i',k);
+      c.style.setProperty('--c', k%2===0 ? '#e0524b' : '#1f7a4e');
+      group.appendChild(c);
+    }
+  }
+  function drawBoard(){
+    clearGroup(document.getElementById('boardLeds'));
+    clearGroup(document.getElementById('boardMatrix'));
+    const bg=document.getElementById('boardLeds');
+    if(bg) for(let k=0;k<24;k++){
+      const [x,y]=polar(280,280,232,k*15);
+      const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      c.setAttribute('cx',x.toFixed(2)); c.setAttribute('cy',y.toFixed(2));
+      c.setAttribute('r',15); c.setAttribute('fill', k%2===0?'#e0524b':'#7ee787');
+      bg.appendChild(c);
+    }
+    const mx=document.getElementById('boardMatrix');
+    if(mx) for(let y=0;y<5;y++) for(let x=0;x<5;x++){
+      const r=document.createElementNS('http://www.w3.org/2000/svg','rect');
+      r.setAttribute('x',200+x*32); r.setAttribute('y',200+y*32);
+      r.setAttribute('width',24); r.setAttribute('height',24); r.setAttribute('rx',4);
+      if((x+y)%2===0) r.setAttribute('class','lit');
+      mx.appendChild(r);
+    }
+  }
+  fillRing(document.getElementById('ringLeds'),'led');
+  document.querySelectorAll('.mini-leds').forEach(g=>fillRing(g,'led'));
+  drawBoard();
+
+  /* ---- scaling ------------------------------------------------- */
+  function resize(){
+    const s=Math.min(window.innerWidth/1920, window.innerHeight/1080);
+    document.documentElement.style.setProperty('--scale',s);
+  }
+  window.addEventListener('resize',resize); resize();
+
+  /* ---- FULL SCREEN -------------------------------------------- */
+  function isFull(){
+    return !!(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+  function isPseudoFull(){ return document.body.classList.contains('pseudo-full'); }
+  function syncFullButton(){
+    const on=isFull()||isPseudoFull();
+    document.body.classList.toggle('is-fullscreen',on);
+    btnFull.textContent = on ? '⤢ Exit full screen' : '⛶ Full screen';
+  }
+  function pseudoFull(on){
+    document.body.classList.toggle('pseudo-full',on);
+    if(!on) document.body.classList.remove('idle');
+    syncFullButton();
+  }
+  function enterFull(){
+    const el=document.documentElement;
+    try{
+      const req = el.requestFullscreen ? el.requestFullscreen({navigationUI:'hide'})
+                : (el.webkitRequestFullscreen ? el.webkitRequestFullscreen() : null);
+      if(req && typeof req.catch==='function'){
+        req.catch(()=>{ pseudoFull(true); toast('Browser blocked full screen — using window mode'); });
+      }else if(!req){
+        pseudoFull(true); toast('Using window mode for full screen');
+      }
+    }catch(err){ pseudoFull(true); toast('Using window mode for full screen'); }
+    syncFullButton();
+    document.body.classList.remove('idle');
+  }
+  function exitFull(){
+    pseudoFull(false);
+    document.body.classList.remove('idle');
+    if(isFull()){
+      try{
+        const out = document.exitFullscreen ? document.exitFullscreen()
+                  : (document.webkitExitFullscreen ? document.webkitExitFullscreen() : null);
+        if(out && typeof out.catch==='function') out.catch(()=>{});
+      }catch(err){}
+    }
+    syncFullButton();
+  }
+  function toggleFull(){ (isFull()||isPseudoFull()) ? exitFull() : enterFull(); }
+  function onFullChange(){
+    syncFullButton();
+    if(!isFull()&&!isPseudoFull()) document.body.classList.remove('idle');
+  }
+  document.addEventListener('fullscreenchange',onFullChange);
+  document.addEventListener('webkitfullscreenchange',onFullChange);
+  btnFull.addEventListener('click',toggleFull);
+
+  /* controls appear when the mouse is near, hide the moment it leaves */
+  const controlsBar=document.querySelector('.controls');
+  function updateControlsForPointer(x,y){
+    if(jumping){ document.body.classList.remove('idle'); return; }
+    if(!(isFull()||isPseudoFull()) || !window.matchMedia('(pointer:fine)').matches){
+      document.body.classList.remove('idle'); return;
+    }
+    const r=controlsBar.getBoundingClientRect();
+    const near = x>=r.left-100 && x<=r.right+40 && y>=r.top-80 && y<=r.bottom+40;
+    document.body.classList.toggle('idle',!near);
+  }
+  document.addEventListener('mousemove',e=>updateControlsForPointer(e.clientX,e.clientY),{passive:true});
+
+  /* ---- presenter state ---------------------------------------- */
+  const builds = idx => parseInt(slides[idx]?.dataset.builds||'0',10);
+
+  function render(){
+    slides.forEach((s,idx)=>s.classList.toggle('active',idx===i));
+    const b=builds(i);
+    slides[i].querySelectorAll('.rv').forEach(el=>{
+      el.classList.toggle('in', parseInt(el.dataset.step||'0',10) <= step);
+    });
+    if(!jumping) count.textContent=String(i+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
+    bar.style.width=((i+(b?Math.min(step,b)/b:1))/slides.length*100)+'%';
+    const bg=getComputedStyle(slides[i]).backgroundColor;
+    if(bg && bg!=='rgba(0, 0, 0, 0)') document.documentElement.style.setProperty('--backdrop',bg);
+    try{ history.replaceState(null,'','#/'+(i+1)+'/'+(step+1)); }catch(e){}
+  }
+  /* ---- shared-title morph between Flow and sections ----------- */
+  let morphEl=null, morphSrc=null, morphSlide=null, morphAnim=null, morphTimer=null;
+  const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  function designRect(el){
+    if(!el) return null;
+    let x=0,y=0,n=el;
+    while(n && n!==stage){ x+=n.offsetLeft; y+=n.offsetTop; n=n.offsetParent; }
+    const sr=stage.getBoundingClientRect(), s=sr.width/1920;
+    return {left:sr.left+x*s, top:sr.top+y*s, width:el.offsetWidth*s, height:el.offsetHeight*s};
+  }
+  function buildMorph(from,to){
+    const fromS=slides[from], toS=slides[to];
+    if(!fromS||!toS) return null;
+    if(fromS.id==='slide-flow' && toS.dataset.morphStart){
+      const key=toS.dataset.morphStart;
+      const src=fromS.querySelector('[data-morph-key="'+key+'"] [data-morph-title]');
+      const dst=toS.querySelector('[data-morph-title]');
+      if(src&&dst) return {src,dst};
+    }
+    if(toS.id==='slide-flow' && fromS.dataset.morphStart){
+      const key=fromS.dataset.morphStart;
+      const src=fromS.querySelector('[data-morph-title]');
+      const dst=toS.querySelector('[data-morph-key="'+key+'"] [data-morph-title]');
+      if(src&&dst) return {src,dst};
+    }
+    return null;
+  }
+  function finishMorph(){
+    clearTimeout(morphTimer);
+    const el=morphEl, src=morphSrc, sl=morphSlide, anim=morphAnim;
+    morphEl=null; morphSrc=null; morphSlide=null; morphAnim=null;
+    if(anim){ try{ anim.cancel(); }catch(e){} }
+    if(el){ el.style.transform=''; el.style.transformOrigin=''; el.style.willChange=''; }
+    if(src) src.style.visibility='';
+    if(sl) sl.classList.remove('morph-target');
+  }
+  function clearMorph(){
+    clearTimeout(morphTimer);
+    if(morphAnim){ try{ morphAnim.cancel(); }catch(e){} morphAnim=null; }
+    finishMorph();
+  }
+  function runMorph(m){
+    if(!m || reduceMotion){ finishMorph(); return; }
+    const a=designRect(m.src), b=designRect(m.dst);
+    if(!a||!b||a.width<2||b.width<2){ finishMorph(); return; }
+    const srcSize=parseFloat(getComputedStyle(m.src).fontSize)||1;
+    const dstSize=parseFloat(getComputedStyle(m.dst).fontSize)||1;
+    const scale=Math.max(.2, Math.min(3, srcSize/dstSize));
+    const dx=a.left-b.left, dy=a.top-b.top;
+    const el=m.dst;
+    morphEl=el;
+    morphSrc=m.src;
+    m.src.style.visibility='hidden';
+    el.style.transformOrigin='top left';
+    el.style.willChange='transform';
+    const duration=Math.round(Math.min(760, Math.max(520, 460+Math.hypot(dx,dy)*.35)));
+    morphAnim=el.animate([
+      {transform:'translate('+dx+'px,'+dy+'px) scale('+scale+')'},
+      {transform:'none'}
+    ],{duration:duration, easing:'cubic-bezier(.2,.78,.2,1)'});
+    morphAnim.onfinish=()=>{ if(morphEl===el) finishMorph(); };
+    morphTimer=setTimeout(()=>{ if(morphEl===el) finishMorph(); }, duration+220);
+  }
+
+  function go(to,dir,toStep){
+    const morph=buildMorph(i,to);
+    const old=slides[i];
+    old.classList.remove('gone-left','gone-right','active');
+    old.classList.add(dir>0?'gone-left':'gone-right');
+    i=to; step=toStep;
+    slides[i].classList.remove('gone-left','gone-right');
+    if(editing){ unmarkAll(); markEditable(slides[i]); }
+    if(morph){
+      clearMorph();
+      morphSlide=slides[to];
+      morphSlide.classList.add('morph-target');
+    }
+    render();
+    if(morph) runMorph(morph);
+  }
+  function next(){
+    const b=builds(i);
+    if(step<b){ step++; render(); }
+    else if(i<slides.length-1) go(i+1,1,0);
+  }
+  function prev(){
+    if(step>0){ step--; render(); }
+    else if(i>0) go(i-1,-1,builds(i-1));
+  }
+  function restart(){ if(i===0&&step===0) return; go(0,-1,0); }
+
+  /* ---- return to the Flow page from a section ----------------- */
+  document.querySelectorAll('[data-flow-back]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      if(editing) return;
+      const idx=slides.findIndex(s=>s.id==='slide-flow');
+      if(idx>=0 && idx!==i) go(idx,-1,0);
+    });
+  });
+
+  /* ---- tap a card on the Flow page to jump to its section ----- */
+  document.querySelectorAll('.flow-card').forEach(card=>{
+    const jump=()=>{
+      if(editing) return;
+      const target=document.getElementById(card.dataset.target);
+      const idx=target ? slides.indexOf(target) : -1;
+      if(idx<0 || idx===i) return;
+      go(idx, idx>i?1:-1, 0);
+    };
+    card.addEventListener('click',jump);
+    card.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===' '){ e.preventDefault(); jump(); }
+    });
+  });
+
+  /* ---- click the page number to type a page ------------------- */
+  function openPageJump(){
+    if(jumping) return;
+    jumping=true;
+    const input=document.createElement('input');
+    input.type='number';
+    input.className='page-input';
+    input.min='1';
+    input.max=String(slides.length);
+    input.value=String(i+1);
+    input.setAttribute('aria-label','Go to page');
+    count.textContent='';
+    count.appendChild(input);
+    input.focus();
+    input.select();
+    const finish=apply=>{
+      if(!jumping) return;
+      const v=parseInt(input.value,10);
+      jumping=false;
+      count.textContent=String(i+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
+      if(apply && Number.isFinite(v) && v>=1 && v!==i+1){
+        go(Math.min(slides.length,Math.max(1,v))-1, v>i+1?1:-1, 0);
+      }else{
+        render();
+      }
+    };
+    input.addEventListener('keydown',ev=>{
+      ev.stopPropagation();
+      if(ev.key==='Enter'){ ev.preventDefault(); finish(true); }
+      else if(ev.key==='Escape'){ ev.preventDefault(); finish(false); }
+    });
+    input.addEventListener('blur',()=>finish(true));
+  }
+  count.addEventListener('click',openPageJump);
+  count.addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openPageJump(); }
+  });
+
+  /* ---- EDIT MODE ---------------------------------------------- */
+  const LEAF = 'h1,h2,h3,p,b,strong,em,span,dt,dd,li';
+  function markEditable(slide){
+    slide.querySelectorAll(LEAF).forEach(el=>{
+      if(el.closest('svg')) return;
+      if(el.querySelector(LEAF)) return;          /* only leaf text nodes */
+      if(!el.textContent.trim()) return;
+      el.setAttribute('contenteditable','true');
+      el.setAttribute('spellcheck','false');
+      el.classList.add('editable');
+    });
+  }
+  function unmarkAll(){
+    document.querySelectorAll('.editable').forEach(el=>{
+      el.removeAttribute('contenteditable');
+      el.removeAttribute('spellcheck');
+      el.classList.remove('editable');
+    });
+  }
+  function toggleEdit(force){
+    editing = (typeof force==='boolean') ? force : !editing;
+    document.body.classList.toggle('editing',editing);
+    btnEdit.textContent = editing ? '✎ Editing' : '✎';
+    if(editing){
+      markEditable(slides[i]);
+      toast('Edit mode: click any text to change it · auto-saved');
+    }else{
+      if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      unmarkAll(); focusedText=null; save();
+      toast('Edit mode off · changes saved');
+    }
+  }
+  document.addEventListener('focusin',e=>{
+    if(e.target.classList && e.target.classList.contains('editable')) focusedText=e.target;
+  });
+
+  /* templates for new pages */
+  const TEMPLATES = {
+    text: '<section class="slide" data-builds="0">'+
+      '<header class="slide-head"><h2 class="t t-md">New page · 新頁面</h2>'+
+      '<p class="tcn tcn-md">在此輸入中文標題</p><div class="rule"></div></header>'+
+      '<div class="cols cols-2" style="align-content:start">'+
+      '<div class="card"><h3>Heading · 標題</h3><p class="body-cn">Click this text to edit · 按一下文字即可更改</p></div>'+
+      '<div class="card"><h3>Heading · 標題</h3><p class="body-cn">Click this text to edit · 按一下文字即可更改</p></div>'+
+      '</div></section>',
+    cards: '<section class="slide" data-builds="3">'+
+      '<header class="slide-head"><h2 class="t t-md">Three points · 三個重點</h2>'+
+      '<p class="tcn tcn-md">在此輸入中文標題</p><div class="rule"></div></header>'+
+      '<div class="cols cols-3">'+
+      '<div class="card rv" data-step="1"><div class="num-tag">1</div><h3>Point one</h3><p class="cn">第一點</p></div>'+
+      '<div class="card rv" data-step="2"><div class="num-tag">2</div><h3>Point two</h3><p class="cn">第二點</p></div>'+
+      '<div class="card rv" data-step="3"><div class="num-tag">3</div><h3>Point three</h3><p class="cn">第三點</p></div>'+
+      '</div></section>',
+    dark: '<section class="slide cover" data-builds="0"><div>'+
+      '<h1 class="title-en">New slide</h1><p class="title-cn">新頁面</p>'+
+      '<p class="sub-en">Subtitle · 副標題</p></div>'+
+      '<div class="crest"><img src="assets/crest.png" alt="YLMASS crest"></div>'+
+      '<div class="foot-rule"></div>'+
+      '<div class="foot"><span>YLMASS INFORMATION DAY</span><span>DEC 12, 2026</span></div></section>'
+  };
+  function refreshSlides(){
+    slides=Array.from(stage.querySelectorAll('.slide'));
+    i=Math.max(0,Math.min(i,slides.length-1));
+    if(editing){ unmarkAll(); markEditable(slides[i]); }
+    drawBoard();
+    document.querySelectorAll('.mini-leds,#ringLeds').forEach(g=>fillRing(g,'led'));
+    render();
+  }
+  function addPage(kind){
+    const el=node(TEMPLATES[kind]||TEMPLATES.text);
+    slides[i].after(el);
+    i=i+1; step=0;
+    refreshSlides(); save(); toast('New page added · 已新增頁面');
+  }
+  function deletePage(){
+    if(slides.length<=1){ toast('A deck needs at least one page'); return; }
+    if(!window.confirm('Delete page '+(i+1)+'? / 確定刪除第 '+(i+1)+' 頁？')) return;
+    slides[i].remove(); step=0;
+    refreshSlides(); save(); toast('Page deleted · 已刪除頁面');
+  }
+  function duplicatePage(){
+    slides[i].after(slides[i].cloneNode(true));
+    i=i+1; step=0;
+    refreshSlides(); save(); toast('Page duplicated · 已複製頁面');
+  }
+  function addText(){
+    const s=slides[i];
+    const el=document.createElement('p');
+    el.className='body-en editable rv';
+    el.dataset.step='0';
+    el.setAttribute('contenteditable','true');
+    el.textContent='New text · 新文字';
+    const host = s.querySelector('.cols') || s.querySelector('.col') || s.querySelector('div') || s;
+    host.appendChild(el);
+    render();
+    el.focus(); focusedText=el;
+    save(); toast('Text block added · 已新增文字');
+  }
+  function deleteText(){
+    if(!focusedText || !slides[i].contains(focusedText)){ toast('Click a text block first · 先按一下文字'); return; }
+    focusedText.remove(); focusedText=null;
+    render(); save(); toast('Text block deleted · 已刪除文字');
+  }
+
+  /* ---- save / export / reset ---------------------------------- */
+  function serialize(){
+    return slides.map(s=>{
+      const c=s.cloneNode(true);
+      c.classList.remove('active','gone-left','gone-right');
+      c.querySelectorAll('[contenteditable]').forEach(el=>{
+        el.removeAttribute('contenteditable');
+        el.removeAttribute('spellcheck');
+        el.classList.remove('editable');
+      });
+      c.querySelectorAll('#ringLeds,.mini-leds,#boardLeds,#boardMatrix').forEach(g=>g.replaceChildren());
+      return c.outerHTML;
+    });
+  }
+  function save(){
+    try{
+      localStorage.setItem(STORAGE_KEY,JSON.stringify({v:1,slides:serialize()}));
+    }catch(err){ toast('Could not save in this browser'); }
+  }
+  let saveTimer=null;
+  document.addEventListener('input',e=>{
+    if(e.target.classList && e.target.classList.contains('editable')){
+      clearTimeout(saveTimer); saveTimer=setTimeout(save,450);
+    }
+  });
+  function exportHTML(){
+    const clone=document.documentElement.cloneNode(true);
+    const eb=clone.querySelector('#editBar'); if(eb) eb.remove();
+    const tt=clone.querySelector('#toast'); if(tt) tt.remove();
+    clone.body.classList.remove('editing','pseudo-full');
+    clone.querySelectorAll('[contenteditable]').forEach(el=>{
+      el.removeAttribute('contenteditable');
+      el.removeAttribute('spellcheck');
+      el.classList.remove('editable');
+    });
+    const full='<!DOCTYPE html>\n'+clone.outerHTML;
+    try{
+      const url=URL.createObjectURL(new Blob([full],{type:'text/html;charset=utf-8'}));
+      const a=document.createElement('a');
+      a.href=url; a.download='code-venture-deck.html';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),1500);
+      toast('HTML exported · 已匯出 HTML');
+    }catch(err){ toast('Export failed in this browser'); }
+  }
+  function reset(){
+    if(!window.confirm('Reset to the original 15-page deck? All edits will be lost. / 確定還原？')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  }
+
+  editBar.addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    switch(b.dataset.act){
+      case 'add-text': addPage('text'); break;
+      case 'add-cards': addPage('cards'); break;
+      case 'add-dark': addPage('dark'); break;
+      case 'delete': deletePage(); break;
+      case 'duplicate': duplicatePage(); break;
+      case 'addtext': addText(); break;
+      case 'deltext': deleteText(); break;
+      case 'save': save(); toast('Saved · 已儲存'); break;
+      case 'export': exportHTML(); break;
+      case 'reset': reset(); break;
+      case 'done': toggleEdit(false); break;
+    }
+  });
+
+  /* ---- input -------------------------------------------------- */
+  document.getElementById('btnNext').addEventListener('click',next);
+  document.getElementById('btnPrev').addEventListener('click',prev);
+  document.getElementById('btnHelp').addEventListener('click',()=>help.classList.toggle('show'));
+  btnEdit.addEventListener('click',()=>toggleEdit());
+
+  let clickTimer=null;
+  stage.addEventListener('click',e=>{
+    if(editing || e.target.closest('button,a,.flow-card')) return;
+    clearTimeout(clickTimer);
+    clickTimer=setTimeout(next,210);
+  });
+  stage.addEventListener('dblclick',e=>{
+    e.preventDefault(); clearTimeout(clickTimer); toggleFull();
+  });
+
+  document.addEventListener('keydown',e=>{
+    const typing = e.target && (e.target.isContentEditable ||
+      /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName||''));
+
+    if(e.key==='Escape'){
+      if(help.classList.contains('show')){ help.classList.remove('show'); return; }
+      if(typing){ e.target.blur(); return; }
+      if(isPseudoFull()) exitFull();
+      return;
+    }
+    if(typing) return;
+    if(e.key==='?' || e.key.toLowerCase()==='h'){
+      help.classList.toggle('show'); e.preventDefault(); return;
+    }
+    if(help.classList.contains('show')) return;
+    const k=e.key.toLowerCase();
+    if(k==='e'){ toggleEdit(); e.preventDefault(); return; }
+    if(k==='f'){ toggleFull(); e.preventDefault(); return; }
+    switch(e.key){
+      case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'Enter': next(); e.preventDefault(); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace': prev(); e.preventDefault(); break;
+      case 'Home': restart(); e.preventDefault(); break;
+      case 'End': go(slides.length-1,1,builds(slides.length-1)); e.preventDefault(); break;
+      case 'r': case 'R': restart(); break;
+    }
+  });
+
+  let tx=0,ty=0;
+  stage.addEventListener('touchstart',e=>{tx=e.changedTouches[0].clientX;ty=e.changedTouches[0].clientY;},{passive:true});
+  stage.addEventListener('touchend',e=>{
+    if(editing) return;
+    const dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
+    if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)){ dx<0?next():prev(); }
+  },{passive:true});
+
+  /* ---- deep link --------------------------------------------- */
+  const m=location.hash.match(/^#\/(\d+)\/(\d+)/);
+  if(m){
+    const s=Math.min(slides.length,Math.max(1,+m[1]))-1;
+    const t=Math.min(builds(s),Math.max(0,+m[2]-1));
+    slides[s].classList.remove('active');
+    i=s; step=t;
+    slides[i].classList.remove('gone-left','gone-right');
+  }
+  syncFullButton();
+  render();
+
+  /* public API: window.CodeVentureDeck.fullscreen() etc. */
+  window.CodeVentureDeck={
+    next:next, prev:prev,
+    goto:(page,build)=>go((page||1)-1,0,build||0),
+    fullscreen:toggleFull, enterFullscreen:enterFull, exitFullscreen:exitFull,
+    edit:toggleEdit, addPage:addPage, deletePage:deletePage, duplicatePage:duplicatePage,
+    addText:addText, deleteText:deleteText,
+    save:save, exportHTML:exportHTML, reset:reset
+  };
+})();
+</script>
+</body>
+</html>
